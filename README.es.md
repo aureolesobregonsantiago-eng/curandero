@@ -13,7 +13,7 @@ Curandero vigila tus contenedores en Docker y Kubernetes. Cuando algo falla, sig
 - **Cero dependencias:** Python 3.11+ y nada más.
 
 ```bash
-pip install git+https://github.com/aureolesobregonsantiago/curandero
+pip install git+https://github.com/aureolesobregonsantiago-eng/curandero
 curandero demo
 ```
 
