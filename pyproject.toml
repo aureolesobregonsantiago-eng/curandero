@@ -30,8 +30,8 @@ dev = ["pytest>=8", "ruff>=0.6"]
 curandero = "curandero.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/YOUR_GITHUB_USER/curandero"
-Issues = "https://github.com/YOUR_GITHUB_USER/curandero/issues"
+Homepage = "https://github.com/aureolesobregonsantiago/curandero"
+Issues = "https://github.com/aureolesobregonsantiago/curandero/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/curandero"]

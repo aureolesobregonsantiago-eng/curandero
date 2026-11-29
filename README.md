@@ -7,7 +7,7 @@
 Detect → diagnose → act → **verify** → roll back if it didn't work → leave a tamper-evident receipt.
 For Docker and Kubernetes. Runs with zero dependencies and no API key. Plug in an LLM if you want one.
 
-[![CI](https://github.com/YOUR_GITHUB_USER/curandero/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_GITHUB_USER/curandero/actions/workflows/ci.yml)
+[![CI](https://github.com/aureolesobregonsantiago/curandero/actions/workflows/ci.yml/badge.svg)](https://github.com/aureolesobregonsantiago/curandero/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/badge/pypi-coming%20soon-lightgrey)](#)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](#)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -57,7 +57,7 @@ Full output: [`docs/demo-output.txt`](docs/demo-output.txt). Example generated p
 ### 1. Thirty seconds, no Docker, no API key
 
 ```bash
-pip install git+https://github.com/YOUR_GITHUB_USER/curandero
+pip install git+https://github.com/aureolesobregonsantiago/curandero
 curandero demo
 ```
 
@@ -66,7 +66,7 @@ This runs 7 failure scenarios (hung worker, OOM kill, bad deploy, traffic spike,
 ### 2. Live self-healing with Docker
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USER/curandero && cd curandero/demo
+git clone https://github.com/aureolesobregonsantiago/curandero && cd curandero/demo
 docker compose up --build -d
 ./break.sh hang          # or: leak (OOM kill) | crash (exit 1)
 docker compose logs -f curandero
@@ -248,7 +248,7 @@ Report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
 ## Curandero Cloud (early access)
 
 Running Curandero for a team? A hosted control plane is in the works: fleet-wide receipt search, approval flows, trust scores across clusters, and SOC 2-friendly audit exports. The open-source agent stays MIT and fully functional on its own.
-👉 **[Join the early-access list](https://github.com/YOUR_GITHUB_USER/curandero/discussions)** <!-- TODO: replace with a waitlist form -->
+👉 **[Join the early-access list](https://github.com/aureolesobregonsantiago/curandero/discussions)** <!-- TODO: replace with a waitlist form -->
 
 ## Contributing
 
@@ -259,6 +259,6 @@ PRs are welcome, especially new runtimes, actions and failure scenarios. See [CO
 🇲🇽 [Léelo en español](README.es.md)
 
 Built by **Santiago Aureoles Obregón** (Mexico City), who works on autonomous AI agents and self-healing infrastructure.
-[GitHub](https://github.com/YOUR_GITHUB_USER) · [LinkedIn](#) <!-- TODO -->
+[GitHub](https://github.com/aureolesobregonsantiago) · [LinkedIn](#) <!-- TODO -->
 
 Licensed under the [MIT License](LICENSE).

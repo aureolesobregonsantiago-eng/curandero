@@ -5,7 +5,7 @@ Thanks for helping make self-healing infrastructure trustworthy.
 ## Setup
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USER/curandero && cd curandero
+git clone https://github.com/aureolesobregonsantiago/curandero && cd curandero
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 pytest && ruff check . && ruff format --check . && curandero demo
