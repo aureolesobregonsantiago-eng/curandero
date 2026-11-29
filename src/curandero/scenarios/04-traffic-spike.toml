@@ -1,0 +1,16 @@
+name = "Traffic spike saturates the service"
+description = "p95 latency and error rate breach the SLO while CPU is pegged."
+
+[[services]]
+name = "search"
+replicas = 2
+
+[[faults]]
+service = "search"
+type = "overload"
+needs_replicas = 4
+
+[expect]
+outcome = "healed"
+final_action = "scale"
+max_applied = 1

@@ -1,0 +1,14 @@
+name = "Upstream database is down (knowing when NOT to act)"
+description = "The service is fine; its database refuses connections. Restarting would only add noise."
+
+[[services]]
+name = "orders"
+
+[[faults]]
+service = "orders"
+type = "dependency_down"
+dependency = "postgres:5432"
+
+[expect]
+outcome = "escalated"
+max_applied = 0

@@ -1,0 +1,20 @@
+# Write scenarios for YOUR failure modes and run them in CI:
+#   curandero simulate examples/*.toml -c curandero.toml
+# The run fails if a policy change makes the agent pick the wrong fix.
+name = "Checkout must never be rolled back automatically"
+description = "Our checkout deploys run DB migrations; rollbacks need a human."
+
+[config.policy]
+allowed_actions = ["restart", "scale", "raise_memory_limit", "escalate"]
+
+[[services]]
+name = "checkout"
+
+[[faults]]
+service = "checkout"
+type = "bad_deploy"
+
+[expect]
+outcome = "failed"      # restart is tried, fails verification, is undone, then a human is paged
+max_applied = 1
+final_state = { revision = 2 }

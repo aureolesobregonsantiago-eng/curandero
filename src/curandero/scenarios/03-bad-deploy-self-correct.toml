@@ -1,0 +1,17 @@
+name = "Bad deploy with ambiguous logs (self-correction)"
+description = """New revision crash-loops with a generic exit code. The agent tries the cheapest
+reversible probe (restart), verification fails, it undoes the step, re-plans with
+that failure as context, and rolls back the deploy."""
+
+[[services]]
+name = "payments"
+revision = 1
+
+[[faults]]
+service = "payments"
+type = "bad_deploy"
+
+[expect]
+outcome = "healed"
+final_action = "rollback"
+max_applied = 2

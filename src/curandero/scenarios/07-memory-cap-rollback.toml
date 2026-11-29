@@ -1,0 +1,20 @@
+name = "Fix exceeds the policy budget (verified rollback)"
+description = """The service needs 2Gi but policy caps memory at 512Mi. Every attempt fails
+verification and is undone; the cluster ends exactly where it started and a human is paged."""
+
+[config.policy]
+max_memory_mb = 512
+
+[[services]]
+name = "ml-inference"
+memory_mb = 256
+
+[[faults]]
+service = "ml-inference"
+type = "oom"
+needs_mb = 2048
+
+[expect]
+outcome = "failed"
+max_applied = 2
+final_state = { memory_mb = 256 }

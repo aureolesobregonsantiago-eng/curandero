@@ -1,0 +1,17 @@
+[agent]
+runtime = "docker"
+mode = "auto"
+interval_seconds = 3
+ledger = "/data/ledger.jsonl"
+
+[policy]
+max_memory_mb = 512
+cooldown_seconds = 30
+
+[verify]
+checks = 3
+interval_seconds = 3
+timeout_seconds = 45
+
+[docker]
+label = "curandero.enable=true"

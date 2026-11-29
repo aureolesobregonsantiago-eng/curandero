@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "curandero"
+version = "0.1.0"
+description = "The self-healing agent that proves every fix: detect, diagnose, remediate, verify, roll back, with a tamper-evident receipt for every action."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Santiago Aureoles Obregón" }]
+requires-python = ">=3.11"
+dependencies = []
+keywords = ["sre", "self-healing", "kubernetes", "docker", "aiops", "auto-remediation", "llm", "agents", "observability"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: System Administrators",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Monitoring",
+  "Topic :: System :: Systems Administration",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+curandero = "curandero.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/YOUR_GITHUB_USER/curandero"
+Issues = "https://github.com/YOUR_GITHUB_USER/curandero/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/curandero"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101", "S603", "S607", "S311"]

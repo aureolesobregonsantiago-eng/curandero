@@ -1,0 +1,16 @@
+name = "Protected stateful service"
+description = "Policy marks the database as protected: the agent may diagnose but never touch it."
+
+[config.policy]
+protected = ["postgres"]
+
+[[services]]
+name = "postgres"
+
+[[faults]]
+service = "postgres"
+type = "hang"
+
+[expect]
+outcome = "blocked"
+max_applied = 0

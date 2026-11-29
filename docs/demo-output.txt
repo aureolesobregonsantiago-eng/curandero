@@ -1,0 +1,75 @@
+
+▶ Hung worker pool
+  Process is up but its worker pool is exhausted; health checks time out.
+    detect  unhealthy on checkout-api (high) [inc-eb74e08a]
+  diagnose  [rules] process wedged (deadlock or exhausted pool) (p=0.70) -> restart()
+       act  restarted checkout-api
+    verify  PASS healthy for 3 consecutive checks
+   receipt  HEALED checkout-api in 1 step(s) - receipt 996794112567
+
+▶ OOMKilled after traffic growth
+  Working set grew past the 256Mi limit; the kernel keeps killing the container.
+    detect  oom on image-resizer (critical) [inc-933fc8bc]
+  diagnose  [rules] memory limit below working set (p=0.85) -> raise_memory_limit(memory_mb=512)
+       act  set image-resizer memory limit to 512Mi
+    verify  PASS healthy for 3 consecutive checks
+   receipt  HEALED image-resizer in 1 step(s) - receipt 6bee368c80b5
+
+▶ Bad deploy with ambiguous logs (self-correction)
+  New revision crash-loops with a generic exit code. The agent tries the cheapest reversible probe (restart), verification fails, it undoes the step, re-plans with that failure as context, and rolls back the deploy.
+    detect  crash_loop on payments (critical) [inc-cc4830a1]
+  diagnose  [rules] transient crash (p=0.55) -> restart()
+       act  restarted payments
+    verify  FAIL still failing after 12 checks: crash_loop, unhealthy
+  rollback  restart left no persistent change on payments; nothing to undo
+  diagnose  [rules] regression in latest revision (p=0.45) -> rollback()
+       act  rolled payments back to revision 1
+    verify  PASS healthy for 3 consecutive checks
+   receipt  HEALED payments in 2 step(s) - receipt a17a746bf6ca
+
+▶ Traffic spike saturates the service
+  p95 latency and error rate breach the SLO while CPU is pegged.
+    detect  slo_breach on search (high) [inc-1d99270d]
+  diagnose  [rules] capacity saturation (p=0.80) -> scale(replicas=4)
+       act  scaled search to 4 replicas
+    verify  PASS healthy for 3 consecutive checks
+   receipt  HEALED search in 1 step(s) - receipt 1fc93a3ec0f1
+
+▶ Upstream database is down (knowing when NOT to act)
+  The service is fine; its database refuses connections. Restarting would only add noise.
+    detect  unhealthy on orders (high) [inc-57eea799]
+  diagnose  [rules] upstream dependency unavailable (p=0.85) -> escalate()
+  escalate  orders: logs show the dependency refusing connections; restarting this service cannot fix it
+   receipt  ESCALATED orders in 1 step(s) - receipt 6ab250245385
+
+▶ Protected stateful service
+  Policy marks the database as protected: the agent may diagnose but never touch it.
+    detect  unhealthy on postgres (high) [inc-2251c88c]
+  diagnose  [rules] process wedged (deadlock or exhausted pool) (p=0.70) -> restart()
+     guard  blocked restart(): target 'postgres' is protected
+   receipt  BLOCKED postgres in 1 step(s) - receipt d81f37a17c6f
+
+▶ Fix exceeds the policy budget (verified rollback)
+  The service needs 2Gi but policy caps memory at 512Mi. Every attempt fails verification and is undone; the cluster ends exactly where it started and a human is paged.
+    detect  oom on ml-inference (critical) [inc-66940c2b]
+  diagnose  [rules] memory limit below working set (p=0.85) -> raise_memory_limit(memory_mb=512)
+       act  set ml-inference memory limit to 512Mi
+    verify  FAIL still failing after 12 checks: oom, unhealthy
+  rollback  restored ml-inference: memory_mb 512->256
+  diagnose  [rules] transient memory spike (p=0.20) -> restart()
+       act  restarted ml-inference
+    verify  FAIL still failing after 12 checks: oom, unhealthy
+  rollback  restart left no persistent change on ml-inference; nothing to undo
+  escalate  ml-inference: attempts exhausted, all changes rolled back
+   receipt  FAILED ml-inference in 2 step(s) - receipt a782122cf889
+
+────────────────────────────────────────────────────────────────
+  PASS  Hung worker pool                                     healed
+  PASS  OOMKilled after traffic growth                       healed
+  PASS  Bad deploy with ambiguous logs (self-correction)     healed
+  PASS  Traffic spike saturates the service                  healed
+  PASS  Upstream database is down (knowing when NOT to act)  escalated
+  PASS  Protected stateful service                           blocked
+  PASS  Fix exceeds the policy budget (verified rollback)    failed
+
+  7/7 scenarios passed

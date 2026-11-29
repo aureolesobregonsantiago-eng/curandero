@@ -1,0 +1,15 @@
+name = "Hung worker pool"
+description = "Process is up but its worker pool is exhausted; health checks time out."
+
+[[services]]
+name = "checkout-api"
+replicas = 2
+
+[[faults]]
+service = "checkout-api"
+type = "hang"
+
+[expect]
+outcome = "healed"
+final_action = "restart"
+max_applied = 1

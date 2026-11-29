@@ -1,0 +1,92 @@
+# Curandero in-cluster: least-privilege, namespace-scoped, opt-in per Deployment.
+# Label workloads with  curandero.io/enabled: "true"  to let the agent manage them.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: curandero
+  namespace: default
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: curandero
+  namespace: default
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "patch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments/scale"]
+    verbs: ["get", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: curandero
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: curandero
+    namespace: default
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: curandero
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: curandero-config
+  namespace: default
+data:
+  curandero.toml: |
+    [agent]
+    runtime = "kubernetes"
+    mode = "suggest"          # start in suggest mode; switch to "auto" once you trust it
+    interval_seconds = 15
+    ledger = "/data/ledger.jsonl"
+    [policy]
+    max_replicas = 6
+    max_memory_mb = 1024
+    protected = []
+    [kubernetes]
+    namespace = "default"
+    selector = "curandero.io/enabled=true"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: curandero
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: curandero }
+  template:
+    metadata:
+      labels: { app: curandero }
+    spec:
+      serviceAccountName: curandero
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: curandero
+          image: ghcr.io/YOUR_GITHUB_USER/curandero:latest
+          args: ["run", "-c", "/etc/curandero/curandero.toml"]
+          resources:
+            requests: { cpu: 20m, memory: 64Mi }
+            limits: { memory: 128Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true }
+          volumeMounts:
+            - { name: config, mountPath: /etc/curandero }
+            - { name: data, mountPath: /data }
+      volumes:
+        - name: config
+          configMap: { name: curandero-config }
+        - name: data
+          emptyDir: {}   # use a PVC to keep the receipt ledger across restarts

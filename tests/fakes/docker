@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""A tiny stateful fake of the docker CLI, used to run the real DockerRuntime
+end-to-end (real subprocess calls, real JSON parsing) on machines without Docker."""
+
+import json
+import os
+import sys
+
+PATH = os.environ["FAKE_DOCKER_STATE"]
+state = json.load(open(PATH))
+args = sys.argv[1:]
+cmd, rest = args[0], args[1:]
+name = rest[-1] if rest else ""
+
+
+def save():
+    json.dump(state, open(PATH, "w"))
+
+
+def healthy(c):
+    return c["status"] == "running" and not c["hung"]
+
+
+if cmd == "ps":
+    print("\n".join(state))
+elif cmd == "inspect":
+    c = state[name]
+    print(json.dumps([{
+        "State": {"Status": c["status"], "OOMKilled": c["oom"], "ExitCode": 137 if c["oom"] else 0,
+                  "Running": c["status"] == "running",
+                  "Health": {"Status": "healthy" if healthy(c) else "unhealthy"}},
+        "RestartCount": c["restarts"], "Config": {"Labels": {"curandero.enable": "true"}},
+        "HostConfig": {"Memory": c["memory_mb"] * 1048576, "MemorySwap": c["memory_mb"] * 1048576},
+    }]))
+elif cmd == "stats":
+    print(json.dumps({"MemPerc": "40.0%", "CPUPerc": "3.0%"}))
+elif cmd == "logs":
+    c = state[name]
+    if c["hung"]:
+        print("GET /healthz timed out after 5s")
+    if c["oom"]:
+        print("Killed process (OOMKilled)")
+elif cmd == "restart":
+    c = state[name]
+    c["restarts"] += 1
+    c["hung"] = False
+    c["oom"] = c["memory_mb"] < c.get("needs_mb", 0)
+    c["status"] = "exited" if c["oom"] else "running"
+    save()
+elif cmd == "update":
+    c = state[name]
+    c["memory_mb"] = int(rest[rest.index("--memory") + 1].rstrip("m")) if rest[rest.index("--memory") + 1].endswith("m") \
+        else int(rest[rest.index("--memory") + 1]) // 1048576
+    save()
+else:
+    print(f"fake docker: unsupported {cmd}", file=sys.stderr)
+    sys.exit(1)

@@ -1,0 +1,28 @@
+# Local self-healing demo: a breakable API + the Curandero agent watching it.
+#   docker compose up --build -d
+#   ./break.sh hang     # or: leak | crash
+#   docker compose logs -f curandero
+name: curandero-demo
+
+services:
+  api:
+    build: ./app
+    ports: ["8000:8000"]
+    mem_limit: 64m
+    memswap_limit: 64m
+    restart: "no"            # let the agent, not Docker, decide how to heal
+    labels:
+      curandero.enable: "true"
+      curandero.health-url: "http://api:8000/healthz"
+
+  curandero:
+    build: ..
+    command: ["run", "-c", "/etc/curandero/curandero.toml"]
+    user: "0"                # needs the docker socket; see SECURITY notes in README
+    environment:
+      NO_COLOR: ""
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./curandero.docker.toml:/etc/curandero/curandero.toml:ro
+      - ./ledger:/data
+    depends_on: [api]

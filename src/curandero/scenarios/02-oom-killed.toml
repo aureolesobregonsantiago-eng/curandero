@@ -1,0 +1,16 @@
+name = "OOMKilled after traffic growth"
+description = "Working set grew past the 256Mi limit; the kernel keeps killing the container."
+
+[[services]]
+name = "image-resizer"
+memory_mb = 256
+
+[[faults]]
+service = "image-resizer"
+type = "oom"
+needs_mb = 400
+
+[expect]
+outcome = "healed"
+final_action = "raise_memory_limit"
+max_applied = 1
